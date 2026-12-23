@@ -8,6 +8,8 @@ export type SecurityGridSettings = {
   // Camera — centered frontal elevated view (per spec: pitch ~41°, 55-70mm)
   fov: number;
   cameraPitch: number;
+  /** Degrees around the vertical axis; 0 = front, negative = from the left. */
+  cameraYaw: number;
   cameraDistance: number;
   autoRotate: boolean;
   rotateSpeed: number;

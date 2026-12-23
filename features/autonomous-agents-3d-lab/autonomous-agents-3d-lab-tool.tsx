@@ -9,6 +9,7 @@ import {
   CanvasArea,
   ColorField,
   ControlsPanel,
+  ResetButton,
   Section,
   SectionButton,
   SelectField,
@@ -18,12 +19,14 @@ import {
   ToolShell,
 } from "@/components/tool-shell";
 import { downloadPreset, pickPresetFile } from "@/features/preset-io";
-import { tools } from "@/features/tool-registry";
+import { getTool, tools } from "@/features/tool-registry";
 import { MAX_SLABS } from "../security-grid-3d/defaults";
 import { defaultLabSettings, type AutonomousAgentsLabSettings } from "./defaults";
 import { AutonomousAgentsLabScene } from "./scene";
 import { exportLabScene } from "./export-image";
 import type { ExportCamera } from "./export-options";
+
+const toolLabel = getTool("autonomous-agents-3d-lab")?.label ?? "Autonomous Agents Lab";
 
 const ExportDialog = lazy(() => import("./export-dialog"));
 
@@ -115,7 +118,13 @@ export function AutonomousAgents3DLabTool() {
   const onLoadPreset = useCallback(() => {
     pickPresetFile<AutonomousAgentsLabSettings>(
       "autonomous-agents-3d-lab",
-      (loaded) => setSettings({ ...defaultLabSettings, ...loaded }),
+      (loaded) =>
+        setSettings({
+          ...defaultLabSettings,
+          ...loaded,
+          // Presets saved before cameraYaw existed were framed from the front.
+          cameraYaw: loaded.cameraYaw ?? 0,
+        }),
       (msg) => {
         if (typeof window !== "undefined") window.alert(`Preset load failed: ${msg}`);
       },
@@ -156,15 +165,16 @@ export function AutonomousAgents3DLabTool() {
 
   const d = settings.cameraDistance;
   const pitchRad = toRad(settings.cameraPitch);
+  const yawRad = toRad(settings.cameraYaw);
   const camPos: [number, number, number] = [
-    0,
+    d * Math.cos(pitchRad) * Math.sin(yawRad),
     d * Math.sin(pitchRad),
-    d * Math.cos(pitchRad),
+    d * Math.cos(pitchRad) * Math.cos(yawRad),
   ];
 
   return (
     <ToolShell
-      toolLabel="Autonomous Agents Lab"
+      toolLabel={toolLabel}
       tools={tools}
       activeToolId="autonomous-agents-3d-lab"
       onExport={onExport}
@@ -225,19 +235,18 @@ export function AutonomousAgents3DLabTool() {
       </CanvasArea>
 
       <ControlsPanel
-        title="POTATOO"
+        title={toolLabel}
         icon={
           <Image
-            src="/figma/potatoo-logo.svg"
-            alt="POTATOO"
-            width={42}
+            src="/figma/bigbrackets-logo.svg"
+            alt="BigBrackets"
+            width={22}
             height={24}
             className="block"
           />
         }
-        onReset={onReset}
       >
-        <Section title="Preset">
+        <Section title="Preset" action={<ResetButton onClick={onReset} />}>
           <div className="flex gap-1.5">
             <SectionButton onClick={onSavePreset} className="flex-1 w-auto px-2">
               Download
@@ -416,10 +425,18 @@ export function AutonomousAgents3DLabTool() {
             onChange={(v) => update("cameraPitch", v)}
           />
           <SliderField
+            label="Yaw (deg)"
+            value={settings.cameraYaw}
+            min={-180}
+            max={180}
+            step={1}
+            onChange={(v) => update("cameraYaw", v)}
+          />
+          <SliderField
             label="Distance"
             value={settings.cameraDistance}
             min={10}
-            max={60}
+            max={80}
             step={0.5}
             onChange={(v) => update("cameraDistance", v)}
           />

@@ -19,7 +19,7 @@ const interTight = Inter_Tight({
 });
 
 export const metadata: Metadata = {
-  title: "Potatoo Tool",
+  title: "Tool by BigBrackets",
   description: "Consistent tool layout starter",
 };
 

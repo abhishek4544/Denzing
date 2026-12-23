@@ -4,8 +4,9 @@
   "settings": {
     "backgroundColor": "#031c0c",
     "fov": 26,
-    "cameraPitch": 24,
-    "cameraDistance": 20.5,
+    "cameraPitch": 17.1,
+    "cameraYaw": 0.1,
+    "cameraDistance": 40,
     "autoRotate": false,
     "rotateSpeed": 9,
     "cameraMode": "perspective",

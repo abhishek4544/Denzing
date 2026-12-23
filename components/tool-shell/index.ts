@@ -6,6 +6,7 @@ export {
 } from "./tool-shell";
 export { LayersPanel } from "./layers-panel";
 export { Section } from "./section";
+export { ResetButton } from "./reset-button";
 export { FieldRow } from "./field-row";
 export { SliderField } from "./slider-field";
 export { ColorField } from "./color-field";

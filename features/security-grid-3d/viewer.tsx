@@ -76,8 +76,13 @@ export default function SecurityGrid3DViewer({
     const d = settings.cameraDistance;
     if (settings.cameraMode === "isometric") return [d * 0.82, d * 0.82, d * 0.82];
     const pitchRad = (settings.cameraPitch * Math.PI) / 180;
-    return [0, d * Math.sin(pitchRad), d * Math.cos(pitchRad)];
-  }, [initialCamera?.position, settings.cameraMode, settings.cameraDistance, settings.cameraPitch]);
+    const yawRad = ((settings.cameraYaw ?? 0) * Math.PI) / 180;
+    return [
+      d * Math.cos(pitchRad) * Math.sin(yawRad),
+      d * Math.sin(pitchRad),
+      d * Math.cos(pitchRad) * Math.cos(yawRad),
+    ];
+  }, [initialCamera?.position, settings.cameraMode, settings.cameraDistance, settings.cameraPitch, settings.cameraYaw]);
   const target = useMemo<[number, number, number]>(
     () =>
       initialCamera?.target ?? [

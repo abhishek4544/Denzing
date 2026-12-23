@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { Canvas, useThree } from "@react-three/fiber";
 import { OrbitControls, OrthographicCamera, PerspectiveCamera } from "@react-three/drei";
@@ -8,6 +9,7 @@ import {
   CanvasArea,
   ColorField,
   ControlsPanel,
+  ResetButton,
   Section,
   SectionButton,
   SelectField,
@@ -17,7 +19,7 @@ import {
   ToolShell,
 } from "@/components/tool-shell";
 import { downloadPreset, pickPresetFile } from "@/features/preset-io";
-import { tools } from "@/features/tool-registry";
+import { getTool, tools } from "@/features/tool-registry";
 import {
   defaultSecurityGridSettings,
   MAX_SLABS,
@@ -26,6 +28,8 @@ import {
 import { exportSecurityGridScene } from "./export-image";
 import type { ExportCamera } from "./export-options";
 import { SecurityGridScene } from "./scene";
+
+const toolLabel = getTool("security-grid-3d")?.label ?? "Security Grid 3D";
 
 const ExportDialog = lazy(() => import("./export-dialog"));
 
@@ -159,7 +163,12 @@ export function SecurityGrid3DTool() {
     pickPresetFile<SecurityGridSettings>(
       "security-grid-3d",
       (loaded) =>
-        setSettings({ ...defaultSecurityGridSettings, ...loaded }),
+        setSettings({
+          ...defaultSecurityGridSettings,
+          ...loaded,
+          // Presets saved before cameraYaw existed were framed from the front.
+          cameraYaw: loaded.cameraYaw ?? 0,
+        }),
       (msg) => {
         if (typeof window !== "undefined")
           window.alert(`Preset load failed: ${msg}`);
@@ -169,15 +178,16 @@ export function SecurityGrid3DTool() {
 
   const d = settings.cameraDistance;
   const pitchRad = toRad(settings.cameraPitch);
+  const yawRad = toRad(settings.cameraYaw);
   const camPos: [number, number, number] = [
-    0,
+    d * Math.cos(pitchRad) * Math.sin(yawRad),
     d * Math.sin(pitchRad),
-    d * Math.cos(pitchRad),
+    d * Math.cos(pitchRad) * Math.cos(yawRad),
   ];
 
   return (
     <ToolShell
-      toolLabel="Security Grid 3D"
+      toolLabel={toolLabel}
       tools={tools}
       activeToolId="security-grid-3d"
       onExport={onExport}
@@ -237,8 +247,19 @@ export function SecurityGrid3DTool() {
         </div>
       </CanvasArea>
 
-      <ControlsPanel title="SECURITY GRID" onReset={onReset}>
-        <Section title="Preset">
+      <ControlsPanel
+        title={toolLabel}
+        icon={
+          <Image
+            src="/figma/bigbrackets-logo.svg"
+            alt="BigBrackets"
+            width={22}
+            height={24}
+            className="block"
+          />
+        }
+      >
+        <Section title="Preset" action={<ResetButton onClick={onReset} />}>
           <SectionButton onClick={onSavePreset}>Save Preset…</SectionButton>
           <SectionButton onClick={onLoadPreset}>Load Preset…</SectionButton>
         </Section>
@@ -272,10 +293,18 @@ export function SecurityGrid3DTool() {
             onChange={(v) => update("cameraPitch", v)}
           />
           <SliderField
+            label="Yaw (deg)"
+            value={settings.cameraYaw}
+            min={-180}
+            max={180}
+            step={1}
+            onChange={(v) => update("cameraYaw", v)}
+          />
+          <SliderField
             label="Distance"
             value={settings.cameraDistance}
             min={10}
-            max={60}
+            max={80}
             step={0.5}
             onChange={(v) => update("cameraDistance", v)}
           />

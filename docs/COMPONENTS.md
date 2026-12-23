@@ -8,8 +8,9 @@ Import shared tool UI from `@/components/tool-shell`. Build a new tool inside `f
 | `Topbar` | Tool selector and primary export action | Normally supplied by `ToolShell` |
 | `SizeControls` | Width, height, unit, and orientation controls | Canvas-size tools |
 | `CanvasArea` | Centered preview stage, clear of toolbar and right panel | Tool-specific preview/canvas |
-| `ControlsPanel` | Fixed right-side inspector with title, byline, icon, reset | Settings for the active tool |
+| `ControlsPanel` | Fixed right-side inspector with title, byline, icon | Settings for the active tool |
 | `Section` | Expandable inspector group | Related settings |
+| `ResetButton` | Restores the tool defaults | `action` of the Preset `Section` |
 | `FieldRow` | Consistent label/control alignment | Custom fields that fit the standard row |
 | `TextField` | Standard text input | Short textual value |
 | `SelectField` | Standard option chooser | Finite value sets |

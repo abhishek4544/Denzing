@@ -11,6 +11,7 @@ import {
   ColorField,
   ControlsPanel,
   LayersPanel,
+  ResetButton,
   Section,
   SectionButton,
   SelectField,
@@ -19,7 +20,7 @@ import {
   ToolShell,
 } from "@/components/tool-shell";
 import { downloadPreset, pickPresetFile } from "@/features/preset-io";
-import { tools } from "@/features/tool-registry";
+import { getTool, tools } from "@/features/tool-registry";
 import {
   defaultStrataSettings,
   canvasAspectOptions,
@@ -38,6 +39,8 @@ import { validateStrataPreset } from "./validate-preset";
 import { CustomAspectDialog } from "./custom-aspect-dialog";
 import { exportStrataScene } from "./export-image";
 import type { ExportCamera } from "./export-options";
+
+const toolLabel = getTool("mesh-strata-3d")?.label ?? "Mesh Strata 3D";
 
 const ExportDialog = lazy(() => import("./export-dialog"));
 
@@ -336,7 +339,7 @@ export function MeshStrata3DTool() {
   // Pulled-back framing leaves breathing room around the full stack.
   return (
     <ToolShell
-      toolLabel="Mesh Strata 3D"
+      toolLabel={toolLabel}
       tools={tools}
       activeToolId="mesh-strata-3d"
       topbarActions={
@@ -577,20 +580,19 @@ export function MeshStrata3DTool() {
       </LayersPanel>
 
       <ControlsPanel
-        title="POTATOO"
+        title={toolLabel}
         icon={
           <Image
-            src="/figma/potatoo-logo.svg"
-            alt="POTATOO"
-            width={42}
+            src="/figma/bigbrackets-logo.svg"
+            alt="BigBrackets"
+            width={22}
             height={24}
             className="block"
           />
         }
-        onReset={onReset}
       >
         <GroupedSections>
-        <Section {...sectionProps("Preset")}>
+        <Section {...sectionProps("Preset")} action={<ResetButton onClick={onReset} />}>
           <div className="flex gap-1.5">
             <SectionButton
               onClick={onSavePreset}
